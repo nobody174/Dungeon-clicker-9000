@@ -1,8 +1,7 @@
 # Inventory / Bag System + Gear Loadouts — Design Doc (draft, 2026-07-24)
 
 Status (updated 2026-07-27): **Part 1 (the Bag/Inventory system below)
-✅ SHIPPED, v1.7.0 — see CHANGELOG.md and ROADMAP.md's "Inventory/Bag
-system + boss combat rebalance" entry for the full write-up.** Part 2
+✅ SHIPPED, v1.7.0 — see CHANGELOG.md for the full write-up.** Part 2
 (Gear Loadouts) remains design-only and is explicitly deferred until
 after the Itemization Overhaul ships — see ROADMAP.md/BACKLOG.md's
 content-pipeline entry: not worth building at today's ~19-item count,

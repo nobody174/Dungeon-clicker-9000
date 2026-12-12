@@ -18,10 +18,23 @@ When you bump the version, update the number in package.json and add an entry be
 
 ---
 
+## [Unreleased]
+
+### Added
+- 2026-08-14: `DC9000-DEV` icon asset for the side-by-side Android dev build.
+
+### Changed
+- 2026-12-12: documentation brought up to date with the code.
+
+---
+
 ## [1.9.3] — 2026-08-01
 
 ### Added
 - **Privacy policy page** (`privacy.html`) — required for Google Play submission. States plainly that the game collects no data; all progress is stored locally via localStorage.
+
+### Fixed
+- Preview and release GitHub Pages deploys no longer wipe each other out (2026-07-31).
 
 ---
 
@@ -36,33 +49,6 @@ When you bump the version, update the number in package.json and add an entry be
 
 ### Fixed
 - **Large numbers (gold, upgrade costs) displayed nonsense past a trillion.** Player report at real, live late-game numbers: `formatNum()` (`js/utils.js`) had no ceiling past "T" — it just kept dividing by `1e12` forever and stamping "T" on the result regardless of actual magnitude, so a gold total like `5644900902728448000` rendered as the broken `5644900902728448000T` instead of a readable number. Extended with named suffixes through Septillion (`Qa` quadrillion, `Qi` quintillion, `Sx` sextillion, `Sp` septillion — matches the genre-standard idle-game convention rather than switching straight to scientific notation, since "12 Septillion" reads as a satisfying reward while "1.2e28" reads as spreadsheet output to most players), then falls back to compact scientific notation (`1.23e+27`) as a correctness safety net for anything beyond that. The reported numbers now correctly show as `5.6Qi` and `9.3Qi`.
-
----
-
-## [1.4.0] — 2026-07-13
-
-Content batch of 10 features, each carried through a full design-review
-pass before implementation (see git history for the pre-1.7.0 BACKLOG.md
-if the original review verdicts/rationale are ever needed — condensed
-out of this changelog since the code itself is now the source of truth).
-Agreed build order: 8 → 9 → 1a → 2 → 3 → 4 → 7 → 10 → 6 → 5.
-
-### Changed
-- Migrated the single-file `index.html` inline script (~1,720 lines, 84 functions, 55 shared globals) into ES modules under `js/` — no build step, no bundler. CSS stays inline in `index.html`. Prerequisite for the feature batch below; also fixes the itch.io deploy workflow, which previously only copied `index.html` and would have silently shipped a JS-less build once the split landed.
-- Added a Playwright smoke-test suite (`tests/smoke.spec.js`) as the regression harness for the module migration and the features below.
-- Tier icon visuals reworked per QA feedback: tier now recolors the base creature's own icon in place (CSS filter + a tier-colored ring) instead of appending a second decorator emoji beside it — `js/monsters.js`, `js/trophies.js`, `index.html`.
-
-### Added
-- **Tiered monster visual identity** (item 1a). `monsters[(currentFloor-1) % monsters.length]` meant every tier past floor 10 reused the same 10 names/icons with only a stat multiplier — floor 55's "Slime" was mechanically identical to floor 5's. Fixed with `js/monsters.js`'s `TIER_PREFIXES` (8 entries: floors 1-10 unprefixed, then Feral/Acid/Shadow/Frozen/Infernal/Voidtouched/Ascendant every 10 floors, tier 7+ collapses into "Ascendant") plus one shared `getMonsterIdentity(floor)` accessor, consolidating 3 previously-duplicated floor→monster lookups (`loadMonster`, the kill branch in `combat.js`'s `dealDamage`, `goldPerSecond` in `stats.js`) into one. No save-state change — name/icon are derived from floor, not stored. Scoped to visuals only; a follow-up "bounded passive mechanics" pass (crit/gold/miss-chance modifiers per tier) was considered and explicitly deferred.
-- **Boss Combat v1: player HP & dodge** (item 2) — the architectural linchpin of the batch, the first system needing a real-time tick loop independent of clicks. New isolated module `js/bossCombat.js`, fully decoupled from `goldPerSecond()`/offline math. `state.js` adds `PLAYER_MAX_HP` (4, refills every boss fight), `playerHP`, `bossAttackState`, `lastPlayerActionTime`. Flow: a 5s attack-interval timer schedules a 1.4s windup telegraph; pressing Dodge (button or `D` key) during the windup fully negates the attack; missing costs 1 HP + 5% of current gold. Exclusive to boss floors via the existing `isBoss` gate. Idle-safety: an away/idle player (no recent action within 8s at the time) auto-resolves as dodged, so this system never touches offline/idle progression.
-- **Equipment set bonuses** (item 3). 3 sets in `js/equipment.js`: Voidreaver's Fury (weapon/armor/ring legendary crit set, +8% crit chance/+2× crit dmg), Hoarder's Fortune (rare gold set, +25% gold), and Warden's Resolve (common Survival Set, -50% gold penalty from missed boss dodges, gated on Boss Combat v1 shipping first). `getActiveSetBonus(key)` feeds into `stats.js`'s `getTotalMult()`. Also fixed a pre-existing bug: `rollLoot()`'s auto-salvage check now calls `wouldHelpCompleteSet(dropped)` so a set-completing item is never silently discarded for having a lower raw stat score than what's equipped.
-- **Path of the Reaper** (item 4), a 4th weapon path in `js/weapons.js`'s `weaponPaths` (8 tiers, 60g→500,000g), gated on `minPrestige: 1` (unlocked after the player's first Ascend). Two new multiplier keys: `executeBonus` (bonus damage when monster HP < 20%, sums to +235% at max tier) and `lifeSteal` (chance per hit to heal 1 player HP during boss fights, sums to 17% at max tier, capped at `PLAYER_MAX_HP`).
-- **Hero Trials** (item 7) — one cosmetic-reward objective per hero (8 total) in `js/heroes.js`, reusing the achievements-array `name/desc/unlocked/check` shape. Rewards are cosmetic-only (title/badge, no gold or stat bonus), shown on each hero's own card in the Heroes tab. 7 of 8 read purely from existing lifetime stats; Vex's ("defeat 5 bosses without an active potion") needed one new lifetime counter, `state.bossKillsWithoutPotion`.
-- **Boss Trophy Room** (item 10) — new "👑 Trophy Room" tab. Per-monster-type record (`defeated`, `firstFloor`, `kills`) tracked in `state.bossTrophies`, recorded at the boss-kill site in `combat.js`. Gallery (`js/trophies.js`) reuses the `TIER_PREFIXES` structure from item 1a — 80 entries (10 base monsters × 8 tiers). Deliberately did not build fastest-kill-time or highest-damage-hit tracking (no existing instrumentation for either).
-- **Daily/weekly seeded Challenge Run** (item 6) — `js/prng.js`, a self-contained mulberry32 PRNG plus `dailySeed()` (UTC-calendar-day seed, so every player attempting "today's challenge" gets an identical run). Only outcome-affecting rolls are routed through the seeded RNG (crit chance, life-steal proc, loot rarity/item rolls); cosmetic jitter stays on raw `Math.random()`. `js/challenge.js` owns a fixed 10-minute countdown, snapshots + resets `state.*` to a standardized baseline on start, restores the real snapshot on end. Results (`lastScore`/`bestScore` = floor reached) persist in a separate `challengeState` key, never touching the main save. No permanent-currency rewards — bragging rights only, to avoid daily-play FOMO pressure.
-- **Second prestige currency layer: Void Fragments** (item 5, deliberately shipped last as endgame content) — `js/voidFragments.js`, same architectural pattern as `shardShop`/`shardBalance` in `prestige.js`. Gated on `prestigeCount >= 5` (a veteran-run-count gate, not a raw floor number). UI/copy consistently frames this as "Run Rules" (never "prestige-of-prestige") — 3 start-of-run advantages (earlier starting floor, flat starting DPS, starting crit chance). The one novel mechanic: a capped (`VOID_RISK_MAX = 3`) difficulty/reward trade-off, reselectable per run — each level adds +15% gold and +15% Void Fragment yield in exchange for +10%/level faster boss windups.
-- **Offline-progress duration upgrades** (item 8) — finite `offlineCap` shard-shop tier ladder (+12h/level, 4 levels, 8h→56h) plus a one-time "Offline Mastery" capstone (+24h flat, +25% offline gains) — `js/prestige.js`; offline-earnings calc in `js/save.js` now reads `getOfflineCapSeconds()`/`getOfflineGainMult()` instead of the old hard-coded 8-hour cap. Offline boss kills/equipment drops explicitly cut from scope, not deferred.
-- **Mastery Milestones with visible payoff** (item 9) — cosmetic Bronze/Silver/Gold/Aura badges at mastery 5/10/25/50 on each unit's Mastery row, plus a one-time unlock toast — `js/units.js`. No new save state; tier is fully derived from the existing `mastery` integer.
 
 ---
 
@@ -151,6 +137,33 @@ each fix would have introduced (see design-pass notes below).
 
 ### Fixed
 - Dev Tools tab shipped to the live GitHub Pages and itch.io builds in the 1.4.0 release, exposing gold/floor/prestige cheat buttons to real players. Gated the tab button and `window.dev*` bindings behind a localhost hostname check — `js/main.js`, `index.html` — so the tab still works for local `npm run serve` testing but is never present (or callable) on real deploy targets.
+
+---
+
+## [1.4.0] — 2026-07-13
+
+Content batch of 10 features, each carried through a full design-review
+pass before implementation (see git history for the pre-1.7.0 BACKLOG.md
+if the original review verdicts/rationale are ever needed — condensed
+out of this changelog since the code itself is now the source of truth).
+Agreed build order: 8 → 9 → 1a → 2 → 3 → 4 → 7 → 10 → 6 → 5.
+
+### Changed
+- Migrated the single-file `index.html` inline script (~1,720 lines, 84 functions, 55 shared globals) into ES modules under `js/` — no build step, no bundler. CSS stays inline in `index.html`. Prerequisite for the feature batch below; also fixes the itch.io deploy workflow, which previously only copied `index.html` and would have silently shipped a JS-less build once the split landed.
+- Added a Playwright smoke-test suite (`tests/smoke.spec.js`) as the regression harness for the module migration and the features below.
+- Tier icon visuals reworked per QA feedback: tier now recolors the base creature's own icon in place (CSS filter + a tier-colored ring) instead of appending a second decorator emoji beside it — `js/monsters.js`, `js/trophies.js`, `index.html`.
+
+### Added
+- **Tiered monster visual identity** (item 1a). `monsters[(currentFloor-1) % monsters.length]` meant every tier past floor 10 reused the same 10 names/icons with only a stat multiplier — floor 55's "Slime" was mechanically identical to floor 5's. Fixed with `js/monsters.js`'s `TIER_PREFIXES` (8 entries: floors 1-10 unprefixed, then Feral/Acid/Shadow/Frozen/Infernal/Voidtouched/Ascendant every 10 floors, tier 7+ collapses into "Ascendant") plus one shared `getMonsterIdentity(floor)` accessor, consolidating 3 previously-duplicated floor→monster lookups (`loadMonster`, the kill branch in `combat.js`'s `dealDamage`, `goldPerSecond` in `stats.js`) into one. No save-state change — name/icon are derived from floor, not stored. Scoped to visuals only; a follow-up "bounded passive mechanics" pass (crit/gold/miss-chance modifiers per tier) was considered and explicitly deferred.
+- **Boss Combat v1: player HP & dodge** (item 2) — the architectural linchpin of the batch, the first system needing a real-time tick loop independent of clicks. New isolated module `js/bossCombat.js`, fully decoupled from `goldPerSecond()`/offline math. `state.js` adds `PLAYER_MAX_HP` (4, refills every boss fight), `playerHP`, `bossAttackState`, `lastPlayerActionTime`. Flow: a 5s attack-interval timer schedules a 1.4s windup telegraph; pressing Dodge (button or `D` key) during the windup fully negates the attack; missing costs 1 HP + 5% of current gold. Exclusive to boss floors via the existing `isBoss` gate. Idle-safety: an away/idle player (no recent action within 8s at the time) auto-resolves as dodged, so this system never touches offline/idle progression.
+- **Equipment set bonuses** (item 3). 3 sets in `js/equipment.js`: Voidreaver's Fury (weapon/armor/ring legendary crit set, +8% crit chance/+2× crit dmg), Hoarder's Fortune (rare gold set, +25% gold), and Warden's Resolve (common Survival Set, -50% gold penalty from missed boss dodges, gated on Boss Combat v1 shipping first). `getActiveSetBonus(key)` feeds into `stats.js`'s `getTotalMult()`. Also fixed a pre-existing bug: `rollLoot()`'s auto-salvage check now calls `wouldHelpCompleteSet(dropped)` so a set-completing item is never silently discarded for having a lower raw stat score than what's equipped.
+- **Path of the Reaper** (item 4), a 4th weapon path in `js/weapons.js`'s `weaponPaths` (8 tiers, 60g→500,000g), gated on `minPrestige: 1` (unlocked after the player's first Ascend). Two new multiplier keys: `executeBonus` (bonus damage when monster HP < 20%, sums to +235% at max tier) and `lifeSteal` (chance per hit to heal 1 player HP during boss fights, sums to 17% at max tier, capped at `PLAYER_MAX_HP`).
+- **Hero Trials** (item 7) — one cosmetic-reward objective per hero (8 total) in `js/heroes.js`, reusing the achievements-array `name/desc/unlocked/check` shape. Rewards are cosmetic-only (title/badge, no gold or stat bonus), shown on each hero's own card in the Heroes tab. 7 of 8 read purely from existing lifetime stats; Vex's ("defeat 5 bosses without an active potion") needed one new lifetime counter, `state.bossKillsWithoutPotion`.
+- **Boss Trophy Room** (item 10) — new "👑 Trophy Room" tab. Per-monster-type record (`defeated`, `firstFloor`, `kills`) tracked in `state.bossTrophies`, recorded at the boss-kill site in `combat.js`. Gallery (`js/trophies.js`) reuses the `TIER_PREFIXES` structure from item 1a — 80 entries (10 base monsters × 8 tiers). Deliberately did not build fastest-kill-time or highest-damage-hit tracking (no existing instrumentation for either).
+- **Daily/weekly seeded Challenge Run** (item 6) — `js/prng.js`, a self-contained mulberry32 PRNG plus `dailySeed()` (UTC-calendar-day seed, so every player attempting "today's challenge" gets an identical run). Only outcome-affecting rolls are routed through the seeded RNG (crit chance, life-steal proc, loot rarity/item rolls); cosmetic jitter stays on raw `Math.random()`. `js/challenge.js` owns a fixed 10-minute countdown, snapshots + resets `state.*` to a standardized baseline on start, restores the real snapshot on end. Results (`lastScore`/`bestScore` = floor reached) persist in a separate `challengeState` key, never touching the main save. No permanent-currency rewards — bragging rights only, to avoid daily-play FOMO pressure.
+- **Second prestige currency layer: Void Fragments** (item 5, deliberately shipped last as endgame content) — `js/voidFragments.js`, same architectural pattern as `shardShop`/`shardBalance` in `prestige.js`. Gated on `prestigeCount >= 5` (a veteran-run-count gate, not a raw floor number). UI/copy consistently frames this as "Run Rules" (never "prestige-of-prestige") — 3 start-of-run advantages (earlier starting floor, flat starting DPS, starting crit chance). The one novel mechanic: a capped (`VOID_RISK_MAX = 3`) difficulty/reward trade-off, reselectable per run — each level adds +15% gold and +15% Void Fragment yield in exchange for +10%/level faster boss windups.
+- **Offline-progress duration upgrades** (item 8) — finite `offlineCap` shard-shop tier ladder (+12h/level, 4 levels, 8h→56h) plus a one-time "Offline Mastery" capstone (+24h flat, +25% offline gains) — `js/prestige.js`; offline-earnings calc in `js/save.js` now reads `getOfflineCapSeconds()`/`getOfflineGainMult()` instead of the old hard-coded 8-hour cap. Offline boss kills/equipment drops explicitly cut from scope, not deferred.
+- **Mastery Milestones with visible payoff** (item 9) — cosmetic Bronze/Silver/Gold/Aura badges at mastery 5/10/25/50 on each unit's Mastery row, plus a one-time unlock toast — `js/units.js`. No new save state; tier is fully derived from the existing `mastery` integer.
 
 ---
 

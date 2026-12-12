@@ -9,7 +9,7 @@ Your role is to critically evaluate this feature proposal before it becomes part
 1. Read README.md.
 2. Read BACKLOG.md.
 3. Read CHANGELOG.md.
-4. Read the relevant sections of index.html that would be affected.
+4. Read the relevant modules under js/ (and the markup or CSS in index.html) that would be affected.
 5. Build a complete understanding of the existing game systems before evaluating the proposal.
 
 When reviewing this proposal, prioritize long-term game health over

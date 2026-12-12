@@ -34,9 +34,9 @@ their respective modules, and a localStorage save/load pair
 5. **ASK, DON'T ASSUME.** If a design choice affects an already-shipped
    system (e.g. touches Prestige, or changes an existing achievement's
    trigger condition), stop and ask rather than picking unilaterally.
-6. **CLOSE THE LOOP.** When a feature is done and confirmed, check its
-   box in `BACKLOG.md` and add a `### Added` entry to `CHANGELOG.md` in
-   this repo's existing format.
+6. **CLOSE THE LOOP.** When a feature is done and confirmed, delete its
+   entry from `BACKLOG.md` (it holds open items only) and add a
+   `### Added` entry to `CHANGELOG.md` in this repo's existing format.
 
 Acknowledge this role in one sentence, then wait to be told which
 backlog idea to tackle.
@@ -62,7 +62,7 @@ Planning-mode output:
 - A short "Next Actions" list scoped to what's realistically doable
   soon, for a solo developer
 
-Source of truth: BACKLOG.md (shipped + pending items) and ROADMAP.md
+Source of truth: BACKLOG.md (open items) and ROADMAP.md
 (deferred major-patch designs) — read both before producing a plan,
 don't re-derive priorities from scratch.
 

@@ -15,36 +15,10 @@ logging — some items are genuinely new, one overlaps a fix already
 shipped, one may be a misunderstanding of an existing deterministic
 mechanic rather than a bug.
 
-20. **Dodge mechanic reported as inconsistent — likely a
-    discoverability gap, not a broken mechanic.** Report: "no clear
-    criteria... regardless of how fast the player clicks or how quick
-    their reflexes are, they still take unavoidable damage."
-
-    **Investigated, likely NOT a bug.** `bossCombat.js`'s dodge is
-    fully deterministic, zero RNG: press Dodge (button or `D` key)
-    while `bossAttackState === "windup"` (a 1.4s telegraph window,
-    shrinking to as low as ~1.08s at max Void Risk) → always succeeds,
-    no roll, no hitbox, no click-speed dependency at all. The player's
-    framing ("fast clicking," "reflexes," "i-frames," "hitbox
-    precision") reads like they may be modeling this as an action-game
-    reflex/twitch mechanic, when it's actually a simple "press this
-    specific button within a visible window" mechanic — a different
-    mental model entirely. Possible real gap underneath the
-    misunderstanding: is the telegraph (⚠️ pulsing icon) visually
-    obvious enough, and is there anywhere in-game that explains "dodge
-    is a deliberate button press, not a reflex/speed check"?
-
-    **Confirmed NOT a bug (2026-07-26)** — user playtested directly:
-    the warning triangle is clearly visible over the player sprite,
-    and pressing Dodge on seeing it has never once missed. Mechanic
-    works exactly as designed; no code change warranted. Possible
-    explanation for the original report: see item 27 below (reporter
-    may be running an autoclicker and not actually watching the
-    screen when the telegraph appears, which would read as "random"
-    unavoidable damage from their perspective). Low priority — a
-    one-time tooltip/tutorial toast on a player's first boss fight
-    would still be a cheap, low-risk clarity add whenever there's
-    spare time, but not chasing this as a real bug.
+20. **Optional: explain dodge on the first boss fight.** A one-time
+    tooltip or toast saying that Dodge is a deliberate button press during
+    the warning, not a reflex check. Low priority. (The original report
+    that dodge was inconsistent was closed as not a bug on 2026-07-26.)
 
 22. **Soul Shards / Void Fragments have no sink once fully
     upgraded — confirmed real, genuinely new.** Report: "lack of
@@ -154,8 +128,10 @@ mechanic rather than a bug.
     other bonuses not just gold, not sure how you pretend to develop
     it but you got [it]."
 
-    Needs verification against current `prestige.js` before scoping
-    (not yet checked) — the report reads as a general variety request
+    Code check 2026-12-12: the Soul Shard multiplier is gold only, but
+    the shard shop also sells cheaper units, starting click damage, free
+    Squires and offline upgrades (`js/prestige.js`). Still to decide
+    before scoping — the report reads as a general variety request
     rather than a specific mechanic complaint. Possibly overlaps with
     item 22 (Soul Shards/Void Fragments having no sink once maxed) if
     the actual gap is "nothing to spend prestige currency on other
@@ -236,8 +212,8 @@ mechanic rather than a bug.
 
 ## Content pipeline (2026-07-27) — feeds item 22, sourced for a regular post-launch update cadence
 
-Context: preparing a Google Play Store launch in the next few days, and
-deliberately wants a queue of small, real, shippable improvements to
+Context: the Google Play Store launch is in closed testing (see
+ROADMAP.md); the owner deliberately wants a queue of small, real, shippable improvements to
 release on an ongoing cadence afterward (so the player base sees regular
 updates, not one big patch then silence). This item is that queue —
 several distinct ideas proposed together, reviewed and sequenced, NOT
@@ -395,13 +371,3 @@ anything else in this list landing first.
 Not implemented, not fully scoped — logged as a working queue for
 post-Play-Store-launch regular updates, per explicit request. Revisit
 piece by piece rather than all at once.
-
-**Gear Loadouts explicitly deferred (2026-07-27).** ROADMAP.md's
-"Gear Loadouts" entry (Inventory/Bag system Part 2 — named loadouts
-that swap all 3 equipped slots at once) is fully designed and
-technically unblocked already (Part 1, the Bag itself, shipped in
-v1.7.0), but confirmed not worth building yet at today's ~19-item
-count — swapping between so few possible loadouts by hand isn't a
-real problem to solve. Explicitly parked until after the Itemization
-Overhaul ships and there's enough gear (6 slots, 100 items) that
-loadout-swapping actually saves meaningful time.

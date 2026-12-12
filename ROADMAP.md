@@ -8,6 +8,8 @@ it's live for players.
 
 ## Current status / where things stand (2026-08-01) — read this first next session
 
+_Not re-verified since 2026-08-01: the Play Console state cannot be checked from the repository._
+
 - **Google Play publishing is fully in progress — actively waiting on
   testers, not blocked on anything technical.** Everything below is done;
   the only remaining step is time + tester signups.

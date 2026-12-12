@@ -4,6 +4,10 @@ A browser-based dungeon idle/clicker game — no install, no account, no backend
 
 Built from scratch in vanilla HTML, CSS and JavaScript as a learning project.
 
+**▶ Play in the browser:** https://nobody174.github.io/Dungeon-clicker-9000/ (also published to itch.io)
+
+**Status:** latest release v1.9.3 (2026-08-01). A Google Play version is in closed testing as of 2026-08-01 (see [ROADMAP.md](ROADMAP.md)); the Android wrapper lives in [dungeon-clicker-android](https://github.com/nobody174/dungeon-clicker-android).
+
 ---
 
 ## 🎮 How to Play
@@ -48,7 +52,7 @@ Built from scratch in vanilla HTML, CSS and JavaScript as a learning project.
 - Offline progress — earn gold while away, with an upgradeable cap
 - Web Audio API sound effects (no audio files needed)
 - Auto-save to localStorage every 30 seconds
-- Number formatting (1K / 1M / 1B)
+- Number formatting with suffixes from K up to septillion, then scientific notation
 - Mobile responsive layout
 - Mute button
 
@@ -71,20 +75,35 @@ No build step needed, but the game must be served over HTTP — it uses ES modul
 included dev server:
 
 ```bash
-git clone https://github.com/nobody174/dungeon-clicker-9000.git
-cd dungeon-clicker-9000
+git clone https://github.com/nobody174/Dungeon-clicker-9000.git
+cd Dungeon-clicker-9000
 npm install
 npm run serve
 ```
 
 Then open http://localhost:3000 in your browser.
 
+### Tests
+
+```bash
+npx playwright install chromium   # first time only
+npm test                          # Playwright tests in tests/
+```
+
+### Releasing
+
+A plain push to `main` only runs the tests. Pushing a version tag (`vX.Y.Z`) releases to GitHub Pages and itch.io, and a manual workflow run deploys to `/preview/`. See [WORKFLOW.md](WORKFLOW.md).
+
 ---
 
 ## 📁 Project Structure
 
 ```
-dungeon-clicker-9000/
+Dungeon-clicker-9000/
+├── privacy.html        # Privacy policy (needed for Google Play)
+├── manifest.json       # PWA manifest, with icons/
+├── tests/              # Playwright tests
+├── scripts/            # stamp-versions.js (cache busting at release)
 ├── index.html          # HTML shell + inline <style> CSS + <script type="module" src="js/main.js">
 └── js/
     ├── main.js          # Entry point: wires up modules, exposes onclick-handler functions, starts game loops
@@ -124,11 +143,22 @@ See [ROADMAP.md](ROADMAP.md) for the full list and ideas under consideration, an
 
 ---
 
+## 📚 Docs
+
+- [CHANGELOG.md](CHANGELOG.md): released versions
+- [BACKLOG.md](BACKLOG.md): open items
+- [ROADMAP.md](ROADMAP.md): planned work and decisions
+- [WORKFLOW.md](WORKFLOW.md): release process
+- Design docs: [ITEMIZATION_REDESIGN.md](ITEMIZATION_REDESIGN.md), [INVENTORY_REDESIGN.md](INVENTORY_REDESIGN.md), [ART_UPGRADE.md](ART_UPGRADE.md)
+- [docs/doc-audit-2026-12.md](docs/doc-audit-2026-12.md): documentation audit
+
+---
+
 ## 👤 Author
 
 Built by [nobody174](https://github.com/nobody174).
 **Support:** [Patreon](https://www.patreon.com/Nobody174/posts/dungeon-clicker-159797306)
-Copyright © 2025 nobody174 — All rights reserved.
+Copyright © 2025–2026 nobody174 — All rights reserved. See [LICENSE](LICENSE).
 
 ---
 

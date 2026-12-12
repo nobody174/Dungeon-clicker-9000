@@ -135,7 +135,7 @@ as `missGoldPenaltyReduction` already is today.
 
 ## Set list (8 sets, up from 3)
 
-Existing 3 sets (Voidreaver's Fury, Hoarder's Fortune, Warden's Resolve)
+Existing 3 sets (Voidreaver's Fury, Hoarder's Fortune, Warden's Resolve; a 4th, Swiftblade Zeal, shipped in v1.5.0)
 kept as-is, now spanning the wider slot list where thematically fitting.
 5 new sets to reach 8 total, one per requested archetype:
 
